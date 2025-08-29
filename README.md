@@ -11,7 +11,7 @@ A web-based calculator for estimating resource requirements for semantic index c
 
 ## Live Demo
 
-[View the live application](https://yourusername.github.io/inorganic-demand-calculator)
+[View the live application](https://tiblandf.github.io/inorganic-demand-calculator)
 
 ## How to Use
 
@@ -66,7 +66,7 @@ Basic structure implemented - under development.
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/inorganic-demand-calculator.git
+git clone https://github.com/tiblandf/inorganic-demand-calculator.git
 ```
 
 2. Open `index.html` in your web browser
