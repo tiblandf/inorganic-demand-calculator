@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inorganic Demand Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Left Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="app-title">Inorganic Demand Calculator</h2>
+            </div>
+            <div class="nav-section">
+                <h3 class="nav-subtitle">Scenarios</h3>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active" data-scenario="semantic-index">
+                            <i class="fas fa-user-edit"></i>
+                            <span>Semantic Index Change (User)</span>
+                        </a>
+                    </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-scenario="copilot-expansion">
+                        <i class="fas fa-brain"></i>
+                        <span>Copilot Expansion</span>
+                    </a>
+                </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-scenario="dataset-indexing">
+                            <i class="fas fa-server"></i>
+                            <span>New Dataset Indexing</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>        <!-- Main Content Area -->
+        <main class="main-container">
+            <!-- Semantic Index Content (Default) -->
+            <div class="scenario-content active" id="semantic-index-content">
+                <!-- Header -->
+                <header class="header">
+                    <h1 class="title">Semantic Index Change (User)</h1>
+                    <p class="subtitle">Calculate the impact of semantic index changes on user experience and system resources. <a href="#" class="learn-more">Learn more</a></p>
+                </header>
+
+                <!-- Filters Section -->
+                <section class="filters-section">
+                    <div class="filter-row">
+                        <div class="filter-actions">
+                            <button class="btn-link">
+                                <i class="fas fa-redo"></i> Reset all
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Main Content Area -->
+                <div class="main-content">
+                    <div class="content-wrapper">
+                        <!-- Main Form Content (50% width) -->
+                        <div class="main-form-content">
+                            <!-- Left Panel - Configuration -->
+                            <div class="left-panel">
+                                <div class="panel-section">
+                                    <h2 class="section-title">Scenario Inputs</h2>
+                                    <h3 class="subsection-title">Number of Users</h3>
+                                    <div class="form-group">
+                                        <label class="form-label">Number of users <span class="required">*</span></label>
+                                        <input type="number" class="form-input" id="user-count" value="1000" placeholder="Enter number of users">
+                                        <small class="form-help">Enter the number of users that will be impacted by the embedding change</small>
+                                    </div>
+
+                                    <!-- Index Size Per User Section -->
+                                    <h3 class="subsection-title">Index Size Per User</h3>
+                                    <div class="form-group">
+                                        <label class="form-label">Environment <span class="required">*</span></label>
+                                        <select class="form-select" id="environment">
+                                            <option value="">Select environment</option>
+                                            <option value="production">Production</option>
+                                            <option value="staging">Staging</option>
+                                            <option value="development">Development</option>
+                                            <option value="test">Test</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Scenario <span class="required">*</span></label>
+                                        <select class="form-select" id="scenario">
+                                            <option value="">Select scenario</option>
+                                            <option value="email-search">Email Search</option>
+                                            <option value="document-retrieval">Document Retrieval</option>
+                                            <option value="code-search">Code Search</option>
+                                            <option value="chat-history">Chat History</option>
+                                            <option value="knowledge-base">Knowledge Base</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Embedding Model <span class="required">*</span></label>
+                                        <select class="form-select" id="embedding-model">
+                                            <option value="">Select embedding model</option>
+                                            <option value="text-embedding-ada-002">text-embedding-ada-002</option>
+                                            <option value="text-embedding-3-small">text-embedding-3-small</option>
+                                            <option value="text-embedding-3-large">text-embedding-3-large</option>
+                                            <option value="e5-large-v2">E5-large-v2</option>
+                                            <option value="multilingual-e5-large">multilingual-E5-large</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Index Size Per User</label>
+                                        <input type="text" class="form-input calculated-field" id="index-size-per-user" value="85 MB" readonly>
+                                        <small class="form-help">Calculated based on environment, scenario, and embedding model selection</small>
+                                    </div>
+
+                                    <!-- Embedding Ratio Section -->
+                                    <h3 class="subsection-title">Embedding Ratio</h3>
+                                    <div class="form-group">
+                                        <label class="form-label">New Embedding Model <span class="required">*</span></label>
+                                        <select class="form-select" id="new-embedding-model">
+                                            <option value="">Select new embedding model</option>
+                                            <option value="text-embedding-ada-002">text-embedding-ada-002</option>
+                                            <option value="text-embedding-3-small">text-embedding-3-small</option>
+                                            <option value="text-embedding-3-large">text-embedding-3-large</option>
+                                            <option value="e5-large-v2">E5-large-v2</option>
+                                            <option value="multilingual-e5-large">multilingual-E5-large</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Embedding Ratio</label>
+                                        <input type="number" class="form-input calculated-field" id="embedding-ratio" value="0.75" step="0.01" min="0" max="1" readonly>
+                                        <small class="form-help">System calculated based on model selection</small>
+                                    </div>
+
+                                    <!-- Chunking Ratio Section -->
+                                    <h3 class="subsection-title">Chunking Ratio</h3>
+                                    <div class="form-group">
+                                        <label class="form-label">Current Average Chunks Per Item <span class="required">*</span></label>
+                                        <input type="number" class="form-input" id="current-chunks" value="4" placeholder="Enter current chunks per item">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">New Average Chunks Per Item <span class="required">*</span></label>
+                                        <input type="number" class="form-input" id="new-chunks" value="6" placeholder="Enter new chunks per item">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Chunking Ratio</label>
+                                        <input type="number" class="form-input calculated-field" id="chunking-ratio" value="1.50" step="0.01" readonly>
+                                        <small class="form-help">Calculated as: New chunks ÷ Current chunks</small>
+                                    </div>
+
+                                    <!-- Buffer Rate Section -->
+                                    <h3 class="subsection-title">Buffer Rate</h3>
+                                    <div class="form-group">
+                                        <label class="form-label">Buffer Rate <span class="required">*</span></label>
+                                        <input type="number" class="form-input" id="buffer-rate" value="1.2" step="0.1" min="1" placeholder="Enter buffer rate">
+                                        <small class="form-help">Multiplier for additional capacity buffer (e.g., 1.2 = 20% buffer)</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Panel - Results -->
+                            <div class="right-panel">
+                                <!-- Content removed as requested -->
+                            </div>
+                        </div>
+
+                        <!-- Resource Impact Section (50% width) -->
+                        <div class="resource-impact-content">
+                            <div class="panel-section">
+                                <h2 class="section-title">Resource Impact</h2>
+                                <div class="impact-content">
+                                    <div class="form-group">
+                                        <label class="form-label">Total Inorganic Demand</label>
+                                        <input type="text" class="form-input calculated-field" id="inorganic-demand" value="0.85 GB" readonly>
+                                        <small class="form-help">Calculated as: Users × Index Size Per User × Embedding Ratio × Chunking Ratio × Buffer Rate</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Copilot Expansion Content (Hidden by default) -->
+            <div class="scenario-content" id="copilot-expansion-content" style="display: none;">
+                <!-- Header -->
+                <header class="header">
+                    <h1 class="title">Copilot Expansion</h1>
+                    <p class="subtitle">Estimate the resource requirements for expanding Copilot services to additional users and workloads. <a href="#" class="learn-more">Learn more</a></p>
+                </header>
+
+                <!-- Filters Section -->
+                <section class="filters-section">
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <span class="filter-label">Date:</span>
+                            <select class="filter-select">
+                                <option>Last 30 Days</option>
+                                <option>Last 7 Days</option>
+                                <option>Last 90 Days</option>
+                                <option>Custom Range</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <span class="filter-label">Service:</span>
+                            <select class="filter-select">
+                                <option>Copilot Services</option>
+                                <option>AI Processing</option>
+                                <option>GPU Resources</option>
+                                <option>Model Serving</option>
+                            </select>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn-secondary">
+                                <i class="fas fa-plus"></i> Add Filter
+                            </button>
+                            <button class="btn-link">
+                                <i class="fas fa-redo"></i> Reset all
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Main Content Area -->
+                <div class="main-content">
+                    <!-- Left Panel - Configuration -->
+                    <div class="left-panel">
+                        <div class="panel-section">
+                            <h3>Copilot Expansion Configuration</h3>
+                            <p>Configure the parameters for Copilot expansion analysis.</p>
+                        </div>
+                    </div>
+
+                    <!-- Right Panel - Results -->
+                    <div class="right-panel">
+                        <div class="panel-section">
+                            <h3>Expansion Impact</h3>
+                            <p>Results will be displayed here.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Dataset Indexing Content (Hidden by default) -->
+            <div class="scenario-content" id="dataset-indexing-content" style="display: none;">
+                <!-- Header -->
+                <header class="header">
+                    <h1 class="title">New Dataset Indexing</h1>
+                    <p class="subtitle">Calculate the resource requirements for indexing new datasets and content sources. <a href="#" class="learn-more">Learn more</a></p>
+                </header>
+
+                <!-- Filters Section -->
+                <section class="filters-section">
+                    <div class="filter-row">
+                        <!-- Filters removed for under development page -->
+                    </div>
+                </section>
+
+                <!-- Main Content Area -->
+                <div class="main-content">
+                    <div class="under-development">
+                        <div class="development-icon">
+                            <i class="fas fa-tools fa-5x"></i>
+                        </div>
+                        <h2>Under Development</h2>
+                        <p>This feature is currently being developed and will be available soon.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
