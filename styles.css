@@ -127,6 +127,11 @@ body {
     width: 100%;
     min-height: 100vh;
     animation: fadeIn 0.3s ease-in;
+    display: none; /* Hidden by default */
+}
+
+.scenario-content.active {
+    display: block; /* Show active scenario */
 }
 
 .container {
@@ -319,6 +324,36 @@ body {
     width: 50%;
 }
 
+/* Copilot Expansion specific layout */
+#copilot-expansion-content .main-content {
+    display: flex;
+    gap: 30px;
+}
+
+#copilot-expansion-content .content-wrapper {
+    display: flex;
+    gap: 30px;
+    width: 100%;
+}
+
+#copilot-expansion-content .main-form-content {
+    width: 50%;
+}
+
+#copilot-expansion-content .resource-impact-content {
+    width: 50%;
+}
+
+#copilot-expansion-content .left-panel {
+    max-width: none;
+    margin: 0;
+}
+
+#copilot-expansion-content .panel-section {
+    margin-left: 0;
+    padding-left: 0;
+}
+
 #semantic-index-content .left-panel {
     max-width: none;
     margin: 0;
@@ -330,7 +365,6 @@ body {
 }
 
 /* Other scenarios keep the grid layout */
-#copilot-expansion-content .main-content,
 #dataset-indexing-content .main-content {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -398,6 +432,35 @@ body {
     outline: none;
     border-color: #0078d4;
     box-shadow: 0 0 0 1px #0078d4;
+}
+
+/* Multi-select dropdown styling */
+.form-select[multiple] {
+    min-height: 120px;
+    padding: 4px;
+    border: 2px solid #d2d0ce;
+    border-radius: 6px;
+}
+
+.form-select[multiple] option {
+    padding: 8px 12px;
+    margin: 2px 0;
+    border-radius: 4px;
+    background-color: white;
+    color: #323130;
+}
+
+.form-select[multiple] option:checked {
+    background-color: #0078d4;
+    color: white;
+}
+
+.form-select[multiple] option:hover {
+    background-color: #f3f2f1;
+}
+
+.form-select[multiple] option:checked:hover {
+    background-color: #106ebe;
 }
 
 .calculated-field {
@@ -676,6 +739,57 @@ body {
 
 .table-row:hover {
     background-color: #faf9f8;
+}
+
+/* Data Table Styles */
+.table-wrapper {
+    border: 2px solid #d2d0ce;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-top: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    border: 1px solid #d2d0ce;
+}
+
+.data-table thead {
+    background-color: #f3f2f1;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px 16px;
+    text-align: left;
+    border: 1px solid #d2d0ce;
+}
+
+.data-table th:last-child,
+.data-table td:last-child {
+    border-right: 1px solid #d2d0ce;
+}
+
+.data-table th {
+    font-weight: 600;
+    color: #323130;
+    border: 1px solid #d2d0ce;
+    background-color: #f3f2f1;
+}
+
+.data-table td {
+    color: #605e5c;
+}
+
+.data-table tbody tr:hover {
+    background-color: #faf9f8;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
 }
 
 .metric-name {

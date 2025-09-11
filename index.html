@@ -67,15 +67,40 @@
                             <div class="left-panel">
                                 <div class="panel-section">
                                     <h2 class="section-title">Scenario Inputs</h2>
-                                    <h3 class="subsection-title">Number of Users</h3>
+                                    
+                                    <!-- Scenario Scope Section -->
+                                    <h3 class="subsection-title">Scenario Scope</h3>
                                     <div class="form-group">
-                                        <label class="form-label">Number of users <span class="required">*</span></label>
-                                        <input type="number" class="form-input" id="user-count" value="1000" placeholder="Enter number of users">
-                                        <small class="form-help">Enter the number of users that will be impacted by the embedding change</small>
+                                        <div class="radio-group">
+                                            <label class="radio-option">
+                                                <input type="radio" name="semantic-scope" value="global" checked>
+                                                <span class="radio-custom"></span>
+                                                <span>Global</span>
+                                            </label>
+                                            <label class="radio-option">
+                                                <input type="radio" name="semantic-scope" value="forest">
+                                                <span class="radio-custom"></span>
+                                                <span>Forest</span>
+                                            </label>
+                                        </div>
+                                        <small class="form-help">Select the scope of the semantic index change deployment</small>
                                     </div>
 
-                                    <!-- Index Size Per User Section -->
-                                    <h3 class="subsection-title">Index Size Per User</h3>
+                                    <!-- Forest Selection (Hidden by default, shown when Forest scope is selected) -->
+                                    <div class="form-group" id="semantic-forest-group" style="display: none;">
+                                        <label class="form-label">Forest <span class="required">*</span></label>
+                                        <select class="form-select" id="semantic-forest" multiple size="6">
+                                            <option value="all">All Forests</option>
+                                            <option value="forest-na-east">Forest NA-East</option>
+                                            <option value="forest-na-west">Forest NA-West</option>
+                                            <option value="forest-eu-central">Forest EU-Central</option>
+                                            <option value="forest-ap-southeast">Forest AP-Southeast</option>
+                                            <option value="forest-dev">Forest Dev</option>
+                                        </select>
+                                        <small class="form-help">Select one or more forest regions for deployment (Ctrl/Cmd + click to select multiple)</small>
+                                    </div>
+
+                                    <!-- Environment Selection -->
                                     <div class="form-group">
                                         <label class="form-label">Environment <span class="required">*</span></label>
                                         <select class="form-select" id="environment">
@@ -87,6 +112,7 @@
                                         </select>
                                     </div>
 
+                                    <!-- Scenario Selection -->
                                     <div class="form-group">
                                         <label class="form-label">Scenario <span class="required">*</span></label>
                                         <select class="form-select" id="scenario">
@@ -99,6 +125,7 @@
                                         </select>
                                     </div>
 
+                                    <!-- Embedding Model Selection -->
                                     <div class="form-group">
                                         <label class="form-label">Embedding Model <span class="required">*</span></label>
                                         <select class="form-select" id="embedding-model">
@@ -110,11 +137,62 @@
                                             <option value="multilingual-e5-large">multilingual-E5-large</option>
                                         </select>
                                     </div>
+                                    
+                                    <h3 class="subsection-title">Number of Users</h3>
+                                    
+                                    <!-- Number of Users - Global View (shown when Global scope is selected) -->
+                                    <div class="form-group" id="semantic-global-user-count">
+                                        <label class="form-label">Number of users <span class="required">*</span></label>
+                                        <input type="text" class="form-input calculated-field" id="user-count" value="1,000" readonly>
+                                        <small class="form-help">Automatically calculated based on environment, scenario, and scope selections</small>
+                                    </div>
 
-                                    <div class="form-group">
+                                    <!-- Number of Users - Forest View (hidden by default, shown when Forest scope is selected) -->
+                                    <div class="form-group" id="semantic-forest-user-table" style="display: none;">
+                                        <label class="form-label">Number of Users by Forest</label>
+                                        <div class="table-wrapper">
+                                            <table class="data-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Forest</th>
+                                                        <th>Number of Users</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="forest-user-table-body">
+                                                    <!-- Table content will be dynamically populated based on forest selection -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <small class="form-help">User distribution calculated based on selected forest(s)</small>
+                                    </div>
+
+                                    <!-- Index Size Per User Section -->
+                                    <h3 class="subsection-title">Index Size Per User</h3>
+                                    
+                                    <!-- Index Size Per User - Global View (shown when Global scope is selected) -->
+                                    <div class="form-group" id="semantic-global-index-size">
                                         <label class="form-label">Index Size Per User</label>
                                         <input type="text" class="form-input calculated-field" id="index-size-per-user" value="85 MB" readonly>
                                         <small class="form-help">Calculated based on environment, scenario, and embedding model selection</small>
+                                    </div>
+
+                                    <!-- Index Size Per User - Forest View (hidden by default, shown when Forest scope is selected) -->
+                                    <div class="form-group" id="semantic-forest-index-table" style="display: none;">
+                                        <label class="form-label">Index Size Per User by Forest</label>
+                                        <div class="table-wrapper">
+                                            <table class="data-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Forest</th>
+                                                        <th>Index Size Per User</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="forest-index-table-body">
+                                                    <!-- Table content will be dynamically populated based on forest selection -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <small class="form-help">System calculated based on user selected forest(s)</small>
                                     </div>
 
                                     <!-- Embedding Ratio Section -->
@@ -176,11 +254,40 @@
                             <div class="panel-section">
                                 <h2 class="section-title">Resource Impact</h2>
                                 <div class="impact-content">
-                                    <div class="form-group">
+                                    
+                                    <!-- Total Inorganic Demand - Global View (shown when Global scope is selected) -->
+                                    <div class="form-group" id="semantic-global-inorganic-demand">
                                         <label class="form-label">Total Inorganic Demand</label>
                                         <input type="text" class="form-input calculated-field" id="inorganic-demand" value="0.85 GB" readonly>
                                         <small class="form-help">Calculated as: Users × Index Size Per User × Embedding Ratio × Chunking Ratio × Buffer Rate</small>
                                     </div>
+
+                                    <!-- Total Inorganic Demand - Forest View (hidden by default, shown when Forest scope is selected) -->
+                                    <div class="form-group" id="semantic-forest-inorganic-table" style="display: none;">
+                                        <!-- Forest Total Summary -->
+                                        <div class="form-group">
+                                            <label class="form-label">Total Inorganic Demand (All Selected Forests)</label>
+                                            <input type="text" class="form-input calculated-field" id="forest-total-inorganic-demand" value="0.00 GB" readonly>
+                                            <small class="form-help">Sum of all individual forest demands</small>
+                                        </div>
+                                        
+                                        <label class="form-label">Total Inorganic Demand by Forest</label>
+                                        <div class="table-wrapper">
+                                            <table class="data-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Forest</th>
+                                                        <th>Total Inorganic Demand</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="forest-inorganic-table-body">
+                                                    <!-- Table content will be dynamically populated based on forest selection -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <small class="form-help">Calculated as: Users × Index Size Per User × Embedding Ratio × Chunking Ratio × Buffer Rate for each forest</small>
+                                    </div>
+                                    
                                 </div>
                             </div>
                         </div>
@@ -189,7 +296,7 @@
             </div>
 
             <!-- Copilot Expansion Content (Hidden by default) -->
-            <div class="scenario-content" id="copilot-expansion-content" style="display: none;">
+            <div class="scenario-content" id="copilot-expansion-content">
                 <!-- Header -->
                 <header class="header">
                     <h1 class="title">Copilot Expansion</h1>
@@ -199,28 +306,7 @@
                 <!-- Filters Section -->
                 <section class="filters-section">
                     <div class="filter-row">
-                        <div class="filter-group">
-                            <span class="filter-label">Date:</span>
-                            <select class="filter-select">
-                                <option>Last 30 Days</option>
-                                <option>Last 7 Days</option>
-                                <option>Last 90 Days</option>
-                                <option>Custom Range</option>
-                            </select>
-                        </div>
-                        <div class="filter-group">
-                            <span class="filter-label">Service:</span>
-                            <select class="filter-select">
-                                <option>Copilot Services</option>
-                                <option>AI Processing</option>
-                                <option>GPU Resources</option>
-                                <option>Model Serving</option>
-                            </select>
-                        </div>
                         <div class="filter-actions">
-                            <button class="btn-secondary">
-                                <i class="fas fa-plus"></i> Add Filter
-                            </button>
                             <button class="btn-link">
                                 <i class="fas fa-redo"></i> Reset all
                             </button>
@@ -230,26 +316,271 @@
 
                 <!-- Main Content Area -->
                 <div class="main-content">
-                    <!-- Left Panel - Configuration -->
-                    <div class="left-panel">
-                        <div class="panel-section">
-                            <h3>Copilot Expansion Configuration</h3>
-                            <p>Configure the parameters for Copilot expansion analysis.</p>
-                        </div>
-                    </div>
+                    <div class="content-wrapper">
+                        <!-- Main Form Content (50% width) -->
+                        <div class="main-form-content">
+                            <!-- Left Panel - Configuration -->
+                            <div class="left-panel">
+                                <div class="panel-section">
+                                    <h2 class="section-title">Scenario Inputs</h2>
+                                    
+                                    <!-- Scenario Scope Section -->
+                                    <h3 class="subsection-title">Scenario Scope</h3>
+                                    <div class="form-group">
+                                        <div class="radio-group">
+                                            <label class="radio-option">
+                                                <input type="radio" name="copilot-scope" value="global" checked>
+                                                <span class="radio-custom"></span>
+                                                <span>Global</span>
+                                            </label>
+                                            <label class="radio-option">
+                                                <input type="radio" name="copilot-scope" value="forest">
+                                                <span class="radio-custom"></span>
+                                                <span>Forest</span>
+                                            </label>
+                                        </div>
+                                        <small class="form-help">Select the scope of the Copilot expansion deployment</small>
+                                    </div>
 
-                    <!-- Right Panel - Results -->
-                    <div class="right-panel">
-                        <div class="panel-section">
-                            <h3>Expansion Impact</h3>
-                            <p>Results will be displayed here.</p>
+                                    <!-- Forest Selection (hidden by default, shown when Forest scope is selected) -->
+                                    <div class="form-group" id="copilot-forest-group" style="display: none;">
+                                        <label class="form-label">Forest <span class="required">*</span></label>
+                                        <select class="form-select" id="copilot-forest" multiple size="6">
+                                            <option value="all">All Forests</option>
+                                            <option value="forest-na-east">Forest NA-East</option>
+                                            <option value="forest-na-west">Forest NA-West</option>
+                                            <option value="forest-eu-central">Forest EU-Central</option>
+                                            <option value="forest-ap-southeast">Forest AP-Southeast</option>
+                                            <option value="forest-dev">Forest Dev</option>
+                                        </select>
+                                        <small class="form-help">Select one or more forest regions for deployment (Ctrl/Cmd + click to select multiple)</small>
+                                    </div>
+
+                                    <!-- Ring Selection -->
+                                    <div class="form-group">
+                                        <label class="form-label">Ring <span class="required">*</span></label>
+                                        <select class="form-select" id="copilot-new-embedding-model">
+                                            <option value="">Select ring</option>
+                                            <option value="ring-0">Ring 0</option>
+                                            <option value="ring-1">Ring 1</option>
+                                            <option value="ring-2">Ring 2</option>
+                                            <option value="ring-3">Ring 3</option>
+                                            <option value="ring-fast">Ring Fast</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- License Type Selection -->
+                                    <div class="form-group">
+                                        <label class="form-label">License Type <span class="required">*</span></label>
+                                        <select class="form-select" id="copilot-license-type">
+                                            <option value="">Select license type</option>
+                                            <option value="enterprise">Enterprise</option>
+                                            <option value="business">Business</option>
+                                            <option value="individual">Individual</option>
+                                            <option value="academic">Academic</option>
+                                            <option value="nonprofit">Nonprofit</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <h3 class="subsection-title">Number of Users</h3>
+                                    
+                                    <!-- Number of Users Section -->
+                                    
+                                    <!-- Number of Users - Global View (shown when Global scope is selected) -->
+                                    <div class="form-group" id="copilot-global-user-count">
+                                        <label class="form-label">Number of users <span class="required">*</span></label>
+                                        <input type="number" class="form-input" id="copilot-user-count" value="1000" min="1" placeholder="Enter number of users">
+                                        <small class="form-help">Enter the total number of users for the Copilot expansion</small>
+                                    </div>
+
+                                    <!-- Number of Users - Forest View (hidden by default, shown when Forest scope is selected) -->
+                                    <div class="form-group" id="copilot-forest-user-table" style="display: none;">
+                                        <label class="form-label">Number of Users by Forest</label>
+                                        <div class="table-wrapper">
+                                            <table class="data-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Forest</th>
+                                                        <th>Number of Users</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="copilot-forest-user-table-body">
+                                                    <!-- Table content will be dynamically populated based on forest selection -->
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr class="table-total-row">
+                                                        <td><strong>Total</strong></td>
+                                                        <td><strong id="copilot-forest-user-total-users">0</strong></td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                        <small class="form-help">Enter the number of users for each selected forest</small>
+                                    </div>
+
+                                    <!-- Upper Bound SSD Usage Per User Section -->
+                                    <h3 class="subsection-title">Upper Bound SSD Usage Per User</h3>
+                                    
+                                    <!-- Upper Bound SSD Usage - Global View (shown when Global scope is selected) -->
+                                    <div class="form-group" id="copilot-global-index-size">
+                                        <label class="form-label">Upper Bound SSD Usage Per User</label>
+                                        <input type="text" class="form-input calculated-field" id="copilot-index-size-per-user" value="2.5 GB" readonly>
+                                        <small class="form-help">System generated global average usage per user based on Ring and License Type selections</small>
+                                    </div>
+
+                                    <!-- Upper Bound SSD Usage - Forest View (hidden by default, shown when Forest scope is selected) -->
+                                    <div class="form-group" id="copilot-forest-index-table" style="display: none;">
+                                        <label class="form-label">Upper Bound SSD Usage Per User by Forest</label>
+                                        <div class="table-wrapper">
+                                            <table class="data-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Forest</th>
+                                                        <th>Upper Bound SSD Usage Per User</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="copilot-forest-index-table-body">
+                                                    <!-- Table content will be dynamically populated based on forest selection -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <small class="form-help">System generated Forest level average usage per user across all Rings and License Types</small>
+                                    </div>
+
+                                    <!-- Estimated SSD Usage Per User Section -->
+                                    <h3 class="subsection-title">Estimated SSD Usage Per User</h3>
+                                    
+                                    <!-- Estimated SSD Usage - Global View (shown when Global scope is selected) -->
+                                    <div class="form-group" id="copilot-global-estimated-size">
+                                        <label class="form-label">Estimated SSD Usage Per User</label>
+                                        <input type="text" class="form-input calculated-field" id="copilot-estimated-usage" value="1.8 GB" readonly>
+                                        <small class="form-help">System generated global average usage per user based on Ring and License Type selections</small>
+                                    </div>
+
+                                    <!-- Estimated SSD Usage - Forest View (hidden by default, shown when Forest scope is selected) -->
+                                    <div class="form-group" id="copilot-forest-estimated-size-table" style="display: none;">
+                                        <label class="form-label">Estimated SSD Usage Per User by Forest</label>
+                                        <div class="table-wrapper">
+                                            <table class="data-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Forest</th>
+                                                        <th>Estimated SSD Usage Per User</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="copilot-forest-estimated-size-table-body">
+                                                    <!-- Table content will be dynamically populated based on forest selection -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <small class="form-help">System generated Forest level average usage per user based on Ring and License Type selections</small>
+                                    </div>
+
+                                    <!-- Storage Optimization Ratio Section -->
+                                    <h3 class="subsection-title">Storage Optimization Ratio</h3>
+                                    <div class="form-group">
+                                        <label class="form-label">Storage Optimization Ratio <span class="required">*</span></label>
+                                        <input type="number" class="form-input" id="copilot-current-chunks" value="0.4" step="0.1" min="0" max="1" placeholder="Enter storage optimization ratio">
+                                        <small class="form-help">Enter the storage optimization ratio / HDD to SSD conversion rate (e.g., 80% = 0.8)</small>
+                                    </div>
+
+                                    <!-- Buffer Rate Section -->
+                                    <h3 class="subsection-title">Buffer Rate</h3>
+                                    <div class="form-group">
+                                        <label class="form-label">Buffer Rate <span class="required">*</span></label>
+                                        <input type="number" class="form-input" id="copilot-buffer-rate" value="1.2" step="0.1" min="1" placeholder="Enter buffer rate">
+                                        <small class="form-help">Multiplier for additional capacity buffer (e.g., 1.2 = 20% buffer)</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Panel - Results -->
+                            <div class="right-panel">
+                                <!-- Content removed as requested -->
+                            </div>
+                        </div>
+
+                        <!-- Resource Impact Section (50% width) -->
+                        <div class="resource-impact-content">
+                            <div class="panel-section">
+                                <h2 class="section-title">Resource Impact</h2>
+                                <div class="impact-content">
+                                    
+                                    <!-- Upper Bound Inorganic Demand - Global View (shown when Global scope is selected) -->
+                                    <div class="form-group" id="copilot-global-upper-bound-demand">
+                                        <label class="form-label">Upper Bound Inorganic Demand</label>
+                                        <input type="text" class="form-input calculated-field" id="copilot-inorganic-demand" value="0.85 GB" readonly>
+                                        <small class="form-help">Calculated as: Users × Upper Bound SSD Usage Per User × Storage Optimization Ratio × Buffer Rate</small>
+                                    </div>
+
+                                    <!-- Upper Bound Inorganic Demand - Forest View (hidden by default, shown when Forest scope is selected) -->
+                                    <div class="form-group" id="copilot-forest-upper-bound-table" style="display: none;">
+                                        <!-- Forest Total Summary -->
+                                        <div class="form-group">
+                                            <label class="form-label">Upper Bound Inorganic Demand (All Selected Forests)</label>
+                                            <input type="text" class="form-input calculated-field" id="copilot-forest-total-upper-bound-demand" value="0.00 GB" readonly>
+                                            <small class="form-help">Sum of all individual forest upper bound demands</small>
+                                        </div>
+                                        
+                                        <label class="form-label">Upper Bound Inorganic Demand by Forest</label>
+                                        <div class="table-wrapper">
+                                            <table class="data-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Forest</th>
+                                                        <th>Upper Bound Inorganic Demand</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="copilot-forest-upper-bound-table-body">
+                                                    <!-- Table content will be dynamically populated based on forest selection -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <small class="form-help">Calculated as: Users × Upper Bound SSD Usage Per User × Storage Optimization Ratio × Buffer Rate for each forest</small>
+                                    </div>
+
+                                    <!-- Estimated Inorganic Demand - Global View (shown when Global scope is selected) -->
+                                    <div class="form-group" id="copilot-global-estimated-demand">
+                                        <label class="form-label">Estimated Inorganic Demand</label>
+                                        <input type="text" class="form-input calculated-field" id="copilot-estimated-inorganic-demand" value="0.65 GB" readonly>
+                                        <small class="form-help">Calculated as: Users × Estimated SSD Usage Per User × Storage Optimization Ratio × Buffer Rate</small>
+                                    </div>
+
+                                    <!-- Estimated Inorganic Demand - Forest View (hidden by default, shown when Forest scope is selected) -->
+                                    <div class="form-group" id="copilot-forest-estimated-table" style="display: none;">
+                                        <!-- Forest Total Summary -->
+                                        <div class="form-group">
+                                            <label class="form-label">Estimated Inorganic Demand (All Selected Forests)</label>
+                                            <input type="text" class="form-input calculated-field" id="copilot-forest-total-estimated-demand" value="0.00 GB" readonly>
+                                            <small class="form-help">Sum of all individual forest estimated demands</small>
+                                        </div>
+                                        
+                                        <label class="form-label">Estimated Inorganic Demand by Forest</label>
+                                        <div class="table-wrapper">
+                                            <table class="data-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Forest</th>
+                                                        <th>Estimated Inorganic Demand</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="copilot-forest-estimated-table-body">
+                                                    <!-- Table content will be dynamically populated based on forest selection -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <small class="form-help">Calculated as: Users × Estimated SSD Usage Per User × Storage Optimization Ratio × Buffer Rate for each forest</small>
+                                    </div>
+                                    
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- New Dataset Indexing Content (Hidden by default) -->
-            <div class="scenario-content" id="dataset-indexing-content" style="display: none;">
+            <div class="scenario-content" id="dataset-indexing-content">
                 <!-- Header -->
                 <header class="header">
                     <h1 class="title">New Dataset Indexing</h1>
@@ -277,6 +608,6 @@
         </main>
     </div>
 
-    <script src="script.js"></script>
+    <script src="script-fixed.js"></script>
 </body>
 </html>

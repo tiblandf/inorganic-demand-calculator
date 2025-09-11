@@ -1,13 +1,3 @@
-// DOM Elements
-const tabButtons = document.querySelectorAll('.tab-button');
-const filterSelects = document.querySelectorAll('.filter-select');
-const searchInput = document.querySelector('.search-input');
-const projectRows = document.querySelectorAll('.project-row');
-const groupHeaders = document.querySelectorAll('.group-header');
-const changeSelects = document.querySelectorAll('.change-select');
-const navLinks = document.querySelectorAll('.nav-link');
-const scenarioContents = document.querySelectorAll('.scenario-content');
-
 // Scenario data
 const scenarios = {
     'semantic-index': {
@@ -23,6 +13,21 @@ const scenarios = {
 
 // Initialize the application
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM Content Loaded - Starting initialization');
+    
+    // DOM Elements (moved inside DOMContentLoaded)
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const filterSelects = document.querySelectorAll('.filter-select');
+    const searchInput = document.querySelector('.search-input');
+    const projectRows = document.querySelectorAll('.project-row');
+    const groupHeaders = document.querySelectorAll('.group-header');
+    const changeSelects = document.querySelectorAll('.change-select');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const scenarioContents = document.querySelectorAll('.scenario-content');
+    
+    console.log('Nav links found:', navLinks.length);
+    console.log('Scenario contents found:', scenarioContents.length);
+    
     initializeNavigation();
     initializeTabs();
     initializeFilters();
@@ -33,17 +38,21 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Handle initial scenario from URL hash
     const hash = window.location.hash.slice(1);
+    console.log('URL hash:', hash);
     if (hash && scenarios[hash]) {
         switchScenario(hash);
     } else {
+        console.log('Loading default scenario: semantic-index');
         switchScenario('semantic-index'); // Default scenario
     }
 });
 
 // Navigation functionality
 function initializeNavigation() {
+    console.log('Initializing navigation, found nav links:', navLinks.length);
     navLinks.forEach(link => {
         link.addEventListener('click', function(e) {
+            console.log('Nav link clicked:', this.dataset.scenario);
             e.preventDefault();
             
             const scenario = this.dataset.scenario;
@@ -54,19 +63,31 @@ function initializeNavigation() {
 
 // Switch between scenarios
 function switchScenario(scenarioKey) {
+    console.log('Switching to scenario:', scenarioKey);
+    console.log('Available scenarios:', Object.keys(scenarios));
+    console.log('Target scenario config:', scenarios[scenarioKey]);
+    
     // Update navigation active state
     navLinks.forEach(link => link.classList.remove('active'));
-    document.querySelector(`[data-scenario="${scenarioKey}"]`).classList.add('active');
+    const targetNavLink = document.querySelector(`[data-scenario="${scenarioKey}"]`);
+    console.log('Target nav link found:', !!targetNavLink);
+    if (targetNavLink) {
+        targetNavLink.classList.add('active');
+    }
     
     // Hide all scenario contents
+    console.log('Found scenario contents:', scenarioContents.length);
     scenarioContents.forEach(content => {
-        content.style.display = 'none';
+        content.classList.remove('active');
+        console.log('Hiding content:', content.id);
     });
     
     // Show selected scenario content
     const targetContent = document.getElementById(scenarios[scenarioKey].contentId);
+    console.log('Target content element:', !!targetContent, scenarios[scenarioKey].contentId);
     if (targetContent) {
-        targetContent.style.display = 'block';
+        targetContent.classList.add('active');
+        console.log('Showed content:', targetContent.id);
     }
     
     // Update URL hash
@@ -316,30 +337,80 @@ function updateSemanticIndexResults(userCount, indexSizePerUser, embeddingRatio,
 
 // Copilot calculations
 function updateCopilotCalculations() {
-    const userCount = parseInt(document.querySelector('#copilot-expansion-content input[type="number"]')?.value || 5000);
-    const serviceTier = document.querySelector('#copilot-expansion-content .form-select')?.value || 'standard';
-    const usageIntensity = document.querySelectorAll('#copilot-expansion-content .form-select')[1]?.value || 'moderate';
+    // Get form values
+    const userCount = parseInt(document.getElementById('copilot-user-count')?.value || 1000);
+    const environment = document.getElementById('copilot-environment')?.value;
+    const scenario = document.getElementById('copilot-scenario')?.value;
+    const embeddingModel = document.getElementById('copilot-embedding-model')?.value;
+    const newEmbeddingModel = document.getElementById('copilot-new-embedding-model')?.value;
+    const currentChunks = parseInt(document.getElementById('copilot-current-chunks')?.value || 4);
+    const newChunks = parseInt(document.getElementById('copilot-new-chunks')?.value || 6);
+    const bufferRate = parseFloat(document.getElementById('copilot-buffer-rate')?.value || 1.2);
     
-    // Calculate multipliers based on selections
-    const tierMultipliers = { basic: 1, standard: 1.5, premium: 2.5 };
-    const usageMultipliers = { light: 0.5, moderate: 1, heavy: 2.5 };
+    // Calculate index size per user
+    const indexSizePerUser = calculateIndexSizePerUser(environment, scenario, embeddingModel);
+    const indexSizeField = document.getElementById('copilot-index-size-per-user');
+    if (indexSizeField) {
+        indexSizeField.value = indexSizePerUser;
+    }
     
-    const tierMult = tierMultipliers[serviceTier];
-    const usageMult = usageMultipliers[usageIntensity];
+    // Calculate embedding ratio based on model selection
+    const embeddingRatio = calculateEmbeddingRatio(embeddingModel, newEmbeddingModel);
+    const embeddingRatioField = document.getElementById('copilot-embedding-ratio');
+    if (embeddingRatioField) {
+        embeddingRatioField.value = embeddingRatio.toFixed(2);
+    }
     
-    // Base requirements per 1000 users
-    const baseGPUPer1000 = 500;
-    const baseMemoryPer1000 = 36000;
+    // Calculate chunking ratio
+    const chunkingRatio = newChunks / currentChunks;
+    const chunkingRatioField = document.getElementById('copilot-chunking-ratio');
+    if (chunkingRatioField) {
+        chunkingRatioField.value = chunkingRatio.toFixed(2);
+    }
     
-    const additionalGPU = Math.round((userCount / 1000) * baseGPUPer1000 * tierMult * usageMult);
-    const additionalMemory = Math.round((userCount / 1000) * baseMemoryPer1000 * tierMult * usageMult);
+    // Update resource calculations in the right panel
+    updateCopilotResults(userCount, indexSizePerUser, embeddingRatio, chunkingRatio, bufferRate);
+}
+
+// Update the Copilot results panel with calculated values
+function updateCopilotResults(userCount, indexSizePerUser, embeddingRatio, chunkingRatio, bufferRate) {
+    // Calculate Inorganic Demand
+    // Extract numeric value from index size (e.g., "85 MB" -> 85)
+    let indexSizeValue = 0;
+    if (typeof indexSizePerUser === 'string') {
+        const match = indexSizePerUser.match(/(\d+(?:\.\d+)?)/);
+        indexSizeValue = match ? parseFloat(match[1]) : 0;
+    } else {
+        indexSizeValue = parseFloat(indexSizePerUser) || 0;
+    }
     
-    // Update metric cards
-    const metricCards = document.querySelectorAll('#copilot-expansion-content .metric-card');
-    if (metricCards.length >= 3) {
-        metricCards[0].querySelector('.metric-value').textContent = `+${additionalGPU.toLocaleString()} Units`;
-        metricCards[1].querySelector('.metric-value').textContent = `+${additionalMemory.toLocaleString()} GB`;
-        metricCards[2].querySelector('.metric-value').textContent = `+$${Math.round(additionalGPU * 50).toLocaleString()}`;
+    // Ensure all values are valid numbers
+    const validUserCount = isNaN(userCount) ? 1000 : userCount;
+    const validEmbeddingRatio = isNaN(embeddingRatio) ? 0.75 : embeddingRatio;
+    const validChunkingRatio = isNaN(chunkingRatio) ? 1.5 : chunkingRatio;
+    const validBufferRate = isNaN(bufferRate) ? 1.2 : bufferRate;
+    
+    // Convert from MB to GB, then multiply by all factors
+    const indexSizeInGB = indexSizeValue / 1024;
+    const inorganicDemandGB = validUserCount * indexSizeInGB * validEmbeddingRatio * validChunkingRatio * validBufferRate;
+    
+    // Update Inorganic Demand field
+    const inorganicDemandField = document.getElementById('copilot-inorganic-demand');
+    if (inorganicDemandField) {
+        inorganicDemandField.value = `${inorganicDemandGB.toFixed(2)} GB`;
+    }
+
+    // Calculate and update Estimated Inorganic Demand field
+    const estimatedSsdUsagePerUser = parseFloat(document.getElementById('copilot-estimated-usage')?.value || 1.2);
+    const storageOptimizationRatio = parseFloat(document.getElementById('copilot-current-chunks')?.value || 0.65);
+    const bufferRate = parseFloat(document.getElementById('copilot-current-queries')?.value || 3);
+
+    // Estimated Inorganic Demand = Users × Estimated SSD Usage Per User × Storage Optimization Ratio × Buffer Rate
+    const estimatedInorganicDemandGB = users * estimatedSsdUsagePerUser * storageOptimizationRatio * bufferRate;
+
+    const estimatedInorganicDemandField = document.getElementById('copilot-estimated-inorganic-demand');
+    if (estimatedInorganicDemandField) {
+        estimatedInorganicDemandField.value = `${estimatedInorganicDemandGB.toFixed(2)} GB`;
     }
 }
 
@@ -511,8 +582,24 @@ function initializeCalculator() {
         }
     });
     
-    // Initial calculation
+    // Copilot Expansion form listeners
+    const copilotInputs = [
+        'copilot-user-count', 'copilot-environment', 'copilot-scenario', 'copilot-embedding-model', 
+        'copilot-new-embedding-model', 'copilot-current-chunks', 'copilot-new-chunks', 'copilot-buffer-rate',
+        'copilot-estimated-usage', 'copilot-current-queries', 'copilot-license-type'
+    ];
+    
+    copilotInputs.forEach(id => {
+        const element = document.getElementById(id);
+        if (element) {
+            element.addEventListener('change', updateCopilotCalculations);
+            element.addEventListener('input', updateCopilotCalculations);
+        }
+    });
+    
+    // Initial calculations
     updateSemanticIndexCalculations();
+    updateCopilotCalculations();
 }
 
 // Update cost calculations based on time period
